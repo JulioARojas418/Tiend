@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RetroStreet — La Calle Vuelve al Retro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --black: #080808;
+  --dark: #0f0f0f;
+  --card: #141414;
+  --border: #1e1e1e;
+  --neon-pink: #ff2d78;
+  --neon-cyan: #00e5ff;
+  --neon-yellow: #ffe600;
+  --neon-purple: #c800ff;
+  --white: #f0f0f0;
+  --gray: #888;
+  --light-gray: #333;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Scanlines overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none; z-index: 9999;
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed; top: 0; width: 100%; z-index: 1000;
+  background: rgba(8,8,8,0.95);
+  border-bottom: 1px solid var(--neon-pink);
+  box-shadow: 0 0 20px rgba(255,45,120,0.3);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; height: 68px;
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.logo-retro {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.8rem; letter-spacing: 0.04em;
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--neon-pink), 0 0 30px rgba(255,45,120,0.4);
+}
+.logo-street {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.8rem; letter-spacing: 0.04em;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 30px rgba(0,229,255,0.4);
+}
+.logo-tagline {
+  font-size: 0.6rem; letter-spacing: 0.25em;
+  color: var(--gray); text-transform: uppercase;
+  display: none;
+}
+
+.nav-center {
+  display: flex; gap: 2rem;
+}
+.nav-link {
+  font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gray); cursor: pointer;
+  transition: color 0.2s;
+  border: none; background: none; font-family: 'Rajdhani', sans-serif;
+}
+.nav-link:hover { color: var(--neon-cyan); }
+
+.nav-right { display: flex; align-items: center; gap: 1rem; }
+
+.search-wrap {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 4px; padding: 0.35rem 0.8rem;
+  transition: border-color 0.2s;
+}
+.search-wrap:focus-within { border-color: var(--neon-cyan); box-shadow: 0 0 8px rgba(0,229,255,0.2); }
+.search-wrap input {
+  background: none; border: none; outline: none;
+  color: var(--white); font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85rem; width: 150px;
+}
+.search-wrap input::placeholder { color: var(--gray); }
+.search-icon { color: var(--gray); font-size: 0.9rem; }
+
+.cart-btn {
+  position: relative;
+  background: var(--neon-pink); border: none;
+  padding: 0.45rem 1rem; border-radius: 4px;
+  cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.8rem; letter-spacing: 0.1em; color: #fff;
+  text-transform: uppercase;
+  box-shadow: 0 0 12px rgba(255,45,120,0.5);
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.cart-btn:hover { box-shadow: 0 0 20px rgba(255,45,120,0.8); transform: translateY(-1px); }
+.cart-count {
+  background: var(--neon-yellow); color: #000;
+  border-radius: 50%; width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 700;
+  display: none;
+}
+.cart-count.show { display: flex; }
+
+/* ── HERO ── */
+.hero {
+  margin-top: 68px;
+  min-height: 600px;
+  background: var(--dark);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(255,45,120,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 50%, rgba(0,229,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(200,0,255,0.08) 0%, transparent 50%);
+}
+/* Grid lines */
+.hero-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,45,120,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,45,120,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  perspective: 500px;
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  padding: 4rem 2.5rem;
+  max-width: 680px;
+  animation: fadeUp 0.8s ease both;
+}
+.hero-eyebrow {
+  font-size: 0.72rem; letter-spacing: 0.35em; text-transform: uppercase;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px var(--neon-cyan);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.hero-eyebrow::before {
+  content: ''; display: block; width: 40px; height: 1px;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 6px var(--neon-cyan);
+}
+.hero-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  line-height: 0.9; letter-spacing: 0.02em;
+  margin-bottom: 1.5rem;
+}
+.hero-title .line1 {
+  color: var(--white);
+  display: block;
+}
+.hero-title .line2 {
+  color: var(--neon-pink);
+  text-shadow: 0 0 20px rgba(255,45,120,0.6), 0 0 60px rgba(255,45,120,0.2);
+  display: block;
+}
+.hero-title .line3 {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 20px rgba(0,229,255,0.6);
+  display: block;
+}
+.hero-desc {
+  font-size: 1rem; color: var(--gray); line-height: 1.6;
+  margin-bottom: 2rem; max-width: 440px;
+  font-weight: 400;
+}
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn-primary {
+  padding: 0.8rem 2rem;
+  background: var(--neon-pink); color: #fff;
+  border: none; font-family: 'Rajdhani', sans-serif;
+  font-weight: 700; font-size: 0.85rem; letter-spacing: 0.14em;
+  text-transform: uppercase; cursor: pointer; border-radius: 4px;
+  box-shadow: 0 0 20px rgba(255,45,120,0.5);
+  transition: all 0.2s;
+}
+.btn-primary:hover { box-shadow: 0 0 32px rgba(255,45,120,0.8); transform: translateY(-2px); }
+.btn-secondary {
+  padding: 0.8rem 2rem;
+  background: transparent; color: var(--neon-cyan);
+  border: 1px solid var(--neon-cyan);
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
+  cursor: pointer; border-radius: 4px;
+  box-shadow: 0 0 10px rgba(0,229,255,0.2);
+  transition: all 0.2s;
+}
+.btn-secondary:hover {
+  background: rgba(0,229,255,0.1);
+  box-shadow: 0 0 24px rgba(0,229,255,0.5);
+  transform: translateY(-2px);
+}
+
+.hero-stats {
+  position: absolute; right: 3rem; bottom: 3rem; z-index: 2;
+  display: flex; gap: 2.5rem;
+  animation: fadeUp 0.8s 0.3s ease both;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.8rem; font-weight: 900;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 10px rgba(255,230,0,0.5);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.65rem; letter-spacing: 0.2em;
+  color: var(--gray); text-transform: uppercase;
+  margin-top: 0.3rem;
+}
+
+/* ── TICKER ── */
+.ticker {
+  background: var(--neon-pink);
+  padding: 0.5rem 0; overflow: hidden;
+  box-shadow: 0 0 20px rgba(255,45,120,0.4);
+}
+.ticker-inner {
+  display: flex; gap: 3rem;
+  animation: ticker 20s linear infinite;
+  white-space: nowrap;
+}
+.ticker-item {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 0.95rem; letter-spacing: 0.2em;
+  color: #fff; flex-shrink: 0;
+}
+.ticker-dot { color: rgba(255,255,255,0.5); }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ── FILTERS ── */
+.filters-section {
+  background: var(--dark);
+  border-bottom: 1px solid var(--border);
+  padding: 1.2rem 2.5rem;
+  display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;
+}
+.filter-label {
+  font-size: 0.7rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gray);
+  margin-right: 0.5rem;
+}
+.filter-btn {
+  padding: 0.4rem 1.1rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px; cursor: pointer;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600;
+  font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gray); transition: all 0.2s;
+}
+.filter-btn:hover {
+  border-color: var(--neon-cyan); color: var(--neon-cyan);
+  box-shadow: 0 0 8px rgba(0,229,255,0.3);
+}
+.filter-btn.active {
+  background: var(--neon-pink); border-color: var(--neon-pink);
+  color: #fff; box-shadow: 0 0 12px rgba(255,45,120,0.4);
+}
+
+.sort-select {
+  margin-left: auto;
+  background: var(--dark); border: 1px solid var(--border);
+  color: var(--gray); padding: 0.4rem 1rem;
+  font-family: 'Rajdhani', sans-serif; font-size: 0.8rem;
+  border-radius: 2px; cursor: pointer; outline: none;
+  transition: border-color 0.2s;
+}
+.sort-select:focus { border-color: var(--neon-cyan); }
+
+/* ── PRODUCTS ── */
+.products-section { padding: 3rem 2.5rem; }
+
+.section-head {
+  display: flex; align-items: baseline; gap: 1rem; margin-bottom: 2rem;
+}
+.section-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 2.2rem; letter-spacing: 0.06em;
+  color: var(--white);
+}
+.section-title span { color: var(--neon-pink); }
+.results-count {
+  font-size: 0.78rem; letter-spacing: 0.12em;
+  color: var(--gray); text-transform: uppercase;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* ── PRODUCT CARD ── */
+.product-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px; overflow: hidden;
+  cursor: pointer; position: relative;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+.product-card:hover {
+  border-color: var(--neon-pink);
+  transform: translateY(-6px);
+  box-shadow: 0 0 30px rgba(255,45,120,0.2), 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.card-img-wrap {
+  position: relative; overflow: hidden;
+  height: 340px; background: #111;
+}
+.card-img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  transition: transform 0.4s ease;
+  display: block;
+}
+.product-card:hover .card-img { transform: scale(1.05); }
+
+.card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(8,8,8,0.8) 0%, transparent 50%);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 1rem;
+  opacity: 0; transition: opacity 0.3s;
+}
+.product-card:hover .card-overlay { opacity: 1; }
+.quick-view-btn {
+  background: rgba(255,45,120,0.9);
+  border: none; color: #fff;
+  padding: 0.5rem 1.4rem; border-radius: 2px;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+  cursor: pointer; backdrop-filter: blur(4px);
+}
+
+.card-badge {
+  position: absolute; top: 12px; left: 12px;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em;
+  padding: 0.25rem 0.7rem; border-radius: 2px;
+  text-transform: uppercase;
+}
+.badge-new { background: var(--neon-cyan); color: #000; }
+.badge-sale { background: var(--neon-pink); color: #fff; box-shadow: 0 0 8px rgba(255,45,120,0.6); }
+.badge-hot { background: var(--neon-yellow); color: #000; }
+
+.card-color {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 0.65rem; letter-spacing: 0.14em;
+  background: rgba(0,0,0,0.7); color: var(--gray);
+  padding: 0.2rem 0.6rem; border-radius: 2px;
+  backdrop-filter: blur(4px);
+}
+
+.card-info {
+  padding: 1.2rem 1.4rem 1.4rem;
+  border-top: 1px solid var(--border);
+}
+.card-collection {
+  font-size: 0.65rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--neon-cyan);
+  margin-bottom: 0.3rem;
+}
+.card-name {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.4rem; letter-spacing: 0.04em; color: var(--white);
+  margin-bottom: 0.6rem; line-height: 1.1;
+}
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-price { display: flex; align-items: baseline; gap: 0.5rem; }
+.price-current {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem; font-weight: 700; color: var(--neon-yellow);
+  text-shadow: 0 0 8px rgba(255,230,0,0.4);
+}
+.price-old {
+  font-size: 0.8rem; color: var(--gray);
+  text-decoration: line-through;
+}
+.card-add-btn {
+  width: 36px; height: 36px;
+  background: var(--neon-pink); border: none;
+  border-radius: 2px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; color: #fff;
+  box-shadow: 0 0 10px rgba(255,45,120,0.4);
+  transition: all 0.2s;
+}
+.card-add-btn:hover {
+  box-shadow: 0 0 20px rgba(255,45,120,0.7);
+  transform: scale(1.1);
+}
+
+/* ── NO RESULTS ── */
+.no-results {
+  text-align: center; padding: 5rem 0;
+  color: var(--gray); display: none;
+}
+.no-results.show { display: block; }
+.no-results-icon {
+  font-size: 3rem; margin-bottom: 1rem;
+  text-shadow: 0 0 20px var(--neon-cyan);
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center;
+  padding: 1.5rem;
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--neon-pink);
+  box-shadow: 0 0 50px rgba(255,45,120,0.3);
+  border-radius: 4px;
+  max-width: 860px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  display: flex; position: relative;
+  animation: slideUp 0.3s ease;
+}
+
+.modal-img-panel {
+  width: 380px; min-height: 480px; flex-shrink: 0;
+  background: #111; overflow: hidden;
+  position: relative;
+}
+.modal-img-panel img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top;
+}
+.modal-img-glow {
+  position: absolute; inset: 0;
+  background: linear-gradient(to right, transparent 70%, var(--card));
+  pointer-events: none;
+}
+
+.modal-info { flex: 1; padding: 2.5rem 2rem; }
+.modal-collection {
+  font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px var(--neon-cyan);
+  margin-bottom: 0.6rem;
+}
+.modal-name {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 2.4rem; letter-spacing: 0.04em; color: var(--white);
+  line-height: 1; margin-bottom: 0.8rem;
+}
+.modal-price-wrap {
+  display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: 1.5rem;
+}
+.modal-price {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.6rem; font-weight: 900;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 12px rgba(255,230,0,0.5);
+}
+.modal-price-old {
+  font-size: 1rem; color: var(--gray);
+  text-decoration: line-through;
+}
+.modal-desc {
+  font-size: 0.9rem; line-height: 1.7;
+  color: var(--gray); margin-bottom: 1.8rem;
+  border-left: 2px solid var(--neon-pink);
+  padding-left: 1rem;
+}
+.modal-label {
+  font-size: 0.7rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gray);
+  margin-bottom: 0.8rem; display: block;
+}
+
+/* Color selector */
+.color-selector { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; }
+.color-opt {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border); border-radius: 2px;
+  cursor: pointer; background: var(--dark);
+  font-family: 'Rajdhani', sans-serif; font-size: 0.78rem;
+  font-weight: 600; letter-spacing: 0.08em; color: var(--gray);
+  transition: all 0.2s;
+}
+.color-opt:hover, .color-opt.sel {
+  border-color: var(--neon-cyan); color: var(--neon-cyan);
+  box-shadow: 0 0 8px rgba(0,229,255,0.3);
+}
+
+.sizes { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.size-opt {
+  width: 44px; height: 44px;
+  border: 1px solid var(--border); background: var(--dark);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.85rem;
+  color: var(--gray); transition: all 0.2s; border-radius: 2px;
+}
+.size-opt:hover, .size-opt.sel {
+  border-color: var(--neon-pink); color: var(--neon-pink);
+  box-shadow: 0 0 10px rgba(255,45,120,0.3);
+}
+
+.modal-add {
+  width: 100%; padding: 1rem;
+  background: var(--neon-pink); border: none; color: #fff;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.9rem; letter-spacing: 0.18em; text-transform: uppercase;
+  cursor: pointer; border-radius: 2px;
+  box-shadow: 0 0 20px rgba(255,45,120,0.5);
+  transition: all 0.2s;
+}
+.modal-add:hover { box-shadow: 0 0 36px rgba(255,45,120,0.8); }
+
+.modal-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: var(--light-gray); border: none;
+  width: 32px; height: 32px; border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--gray); font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: var(--neon-pink); color: #fff; }
+
+/* ── CART SIDEBAR ── */
+.cart-overlay-bg {
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(0,0,0,0.6); display: none;
+}
+.cart-overlay-bg.open { display: block; }
+
+.cart-sidebar {
+  position: fixed; top: 0; right: -440px; height: 100vh;
+  width: 420px; background: var(--dark);
+  border-left: 1px solid var(--neon-pink);
+  box-shadow: -10px 0 40px rgba(255,45,120,0.2);
+  z-index: 3100; display: flex; flex-direction: column;
+  transition: right 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+.cart-sidebar.open { right: 0; }
+
+.cart-head {
+  padding: 1.4rem 1.8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-head-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.5rem; letter-spacing: 0.08em;
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px rgba(255,45,120,0.4);
+}
+.cart-head-close {
+  background: none; border: none; color: var(--gray);
+  font-size: 1.1rem; cursor: pointer;
+  transition: color 0.2s;
+}
+.cart-head-close:hover { color: var(--neon-pink); }
+
+.cart-body { flex: 1; overflow-y: auto; padding: 1.2rem 1.8rem; }
+.cart-empty {
+  text-align: center; padding: 4rem 0; color: var(--gray);
+}
+.cart-empty-icon {
+  font-size: 2.5rem; margin-bottom: 1rem;
+  text-shadow: 0 0 15px var(--neon-cyan);
+}
+
+.cart-item {
+  display: flex; gap: 1rem; padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+  animation: fadeIn 0.2s ease;
+}
+.ci-img {
+  width: 72px; height: 82px; object-fit: cover;
+  object-position: top; border-radius: 2px; flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.ci-info { flex: 1; }
+.ci-name {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1rem; color: var(--white); margin-bottom: 0.2rem;
+}
+.ci-meta {
+  font-size: 0.72rem; color: var(--gray);
+  margin-bottom: 0.5rem; letter-spacing: 0.06em;
+}
+.ci-controls { display: flex; align-items: center; gap: 0.5rem; }
+.ci-qty-btn {
+  width: 24px; height: 24px; border: 1px solid var(--border);
+  background: var(--card); color: var(--gray); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; border-radius: 2px; transition: all 0.15s;
+}
+.ci-qty-btn:hover { border-color: var(--neon-pink); color: var(--neon-pink); }
+.ci-qty { font-size: 0.85rem; min-width: 20px; text-align: center; }
+.ci-remove {
+  background: none; border: none; color: var(--gray);
+  font-size: 0.72rem; cursor: pointer; margin-left: auto;
+  align-self: flex-start;
+  transition: color 0.15s;
+}
+.ci-remove:hover { color: var(--neon-pink); }
+.ci-price {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.9rem; color: var(--neon-yellow);
+  align-self: flex-start; font-weight: 700;
+}
+
+.cart-foot {
+  padding: 1.4rem 1.8rem;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+.cart-foot.show { display: block; }
+.cart-totals { margin-bottom: 1.2rem; }
+.cart-row {
+  display: flex; justify-content: space-between;
+  font-size: 0.82rem; color: var(--gray);
+  margin-bottom: 0.4rem;
+}
+.cart-row.total {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.2rem; color: var(--white);
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem; margin-top: 0.4rem;
+}
+.cart-row.total span:last-child { color: var(--neon-yellow); }
+.checkout-btn {
+  width: 100%; padding: 1rem;
+  background: var(--neon-pink); border: none; color: #fff;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase;
+  cursor: pointer; border-radius: 2px;
+  box-shadow: 0 0 20px rgba(255,45,120,0.5);
+  transition: all 0.2s;
+}
+.checkout-btn:hover { box-shadow: 0 0 36px rgba(255,45,120,0.8); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 2rem; left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--card);
+  border: 1px solid var(--neon-cyan);
+  box-shadow: 0 0 20px rgba(0,229,255,0.3);
+  color: var(--white); padding: 0.8rem 1.6rem;
+  border-radius: 4px; font-size: 0.85rem;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600;
+  z-index: 9000; opacity: 0; pointer-events: none;
+  transition: all 0.25s; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--dark);
+  border-top: 1px solid var(--border);
+  padding: 3rem 2.5rem;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem;
+}
+.footer-brand .logo-retro { font-size: 2rem; }
+.footer-brand .logo-street { font-size: 2rem; }
+.footer-tagline {
+  font-size: 0.78rem; color: var(--gray);
+  margin-top: 0.5rem; letter-spacing: 0.1em;
+}
+.footer-col h4 {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1rem; letter-spacing: 0.12em;
+  color: var(--neon-cyan); margin-bottom: 1rem;
+}
+.footer-col p {
+  font-size: 0.82rem; color: var(--gray); line-height: 1.8;
+}
+.footer-bottom {
+  background: var(--black);
+  border-top: 1px solid var(--border);
+  padding: 1rem 2.5rem; text-align: center;
+  font-size: 0.72rem; color: var(--gray); letter-spacing: 0.1em;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; } to { opacity:1; }
+}
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@media (max-width: 700px) {
+  nav { padding: 0 1rem; }
+  .nav-center { display: none; }
+  .search-wrap input { width: 100px; }
+  .hero-content { padding: 3rem 1.5rem; }
+  .hero-stats { display: none; }
+  .modal { flex-direction: column; }
+  .modal-img-panel { width: 100%; min-height: 250px; }
+  .cart-sidebar { width: 100%; }
+  footer { grid-template-columns: 1fr; gap: 1.5rem; }
+  .filters-section, .products-section { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP BANNER -->
+<div id="setupBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1a0a00;border-top:2px solid #ff2d78;padding:0.8rem 1.5rem;font-family:sans-serif;font-size:0.85rem;color:#ccc;text-align:center;">
+  📁 <strong style="color:#ff2d78">Para ver las imágenes:</strong> coloca los archivos <span style="color:#ffe600;font-weight:700">Cam_1.png</span> al <span style="color:#ffe600;font-weight:700">Cam_10.png</span> en la <strong>misma carpeta</strong> que este archivo HTML.&nbsp;&nbsp;
+  <button onclick="this.parentElement.style.display='none'" style="background:#ff2d78;border:none;color:#fff;padding:0.3rem 1rem;cursor:pointer;border-radius:3px;font-weight:700;">✕</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="logo-retro">Retro</span><span class="logo-street">Street</span>
+  </div>
+  <div class="nav-center">
+    <button class="nav-link" onclick="scrollTo('#products')">Colección</button>
+    <button class="nav-link">Nosotros</button>
+    <button class="nav-link">Contacto</button>
+  </div>
+  <div class="nav-right">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Buscar…"/>
+    </div>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Carrito
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Primera Colección · 2025</div>
+    <h1 class="hero-title">
+      <span class="line1">La Calle</span>
+      <span class="line2">Vuelve al</span>
+      <span class="line3">Retro.</span>
+    </h1>
+    <p class="hero-desc">Diseños únicos que fusionan la cultura callejera con la nostalgia retro. Cada camiseta cuenta una historia.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Ver Colección</button>
+      <button class="btn-secondary">Nuestra Historia</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">10</div>
+      <div class="stat-label">Diseños</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Colecciones</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Original</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker"></div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-section">
+  <span class="filter-label">Colección</span>
+  <button class="filter-btn active" data-filter="all">Todo</button>
+  <button class="filter-btn" data-filter="negra">🖤 Camiseta Negra</button>
+  <button class="filter-btn" data-filter="blanca">🤍 Camiseta Blanca</button>
+  <button class="filter-btn" data-filter="retro">🕹️ Retro Gamer</button>
+  <button class="filter-btn" data-filter="urban">🏙️ Urban Street</button>
+  <select class="sort-select" id="sortSel">
+    <option value="default">Ordenar</option>
+    <option value="price-asc">Menor precio</option>
+    <option value="price-desc">Mayor precio</option>
+    <option value="name">A–Z</option>
+  </select>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="section-head">
+    <h2 class="section-title">Nuestra <span>Colección</span></h2>
+    <span class="results-count" id="resultsCount"></span>
+  </div>
+  <div class="products-grid" id="grid"></div>
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">⚡</div>
+    <p style="font-family:'Bebas Neue';font-size:1.5rem;letter-spacing:.06em">Sin resultados</p>
+    <p style="font-size:.85rem;margin-top:.4rem">Prueba con otro filtro</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div><span class="logo-retro">Retro</span><span class="logo-street">Street</span></div>
+    <p class="footer-tagline">La calle vuelve al retro.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Información</h4>
+    <p>Envíos a todo Colombia<br>Cambios y devoluciones<br>Guía de tallas<br>Preguntas frecuentes</p>
+  </div>
+  <div class="footer-col">
+    <h4>Contacto</h4>
+    <p>@retrostreet.co<br>WhatsApp: +57 300 000 0000<br>Bogotá, Colombia</p>
+  </div>
+</footer>
+<div class="footer-bottom">© 2025 RETROSTREET — Todos los derechos reservados.</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleModalBg(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-img-panel">
+      <img id="mImg" src="" alt=""/>
+      <div class="modal-img-glow"></div>
+    </div>
+    <div class="modal-info">
+      <div class="modal-collection" id="mColl"></div>
+      <div class="modal-name" id="mName"></div>
+      <div class="modal-price-wrap">
+        <span class="modal-price" id="mPrice"></span>
+        <span class="modal-price-old" id="mOldPrice"></span>
+      </div>
+      <div class="modal-desc" id="mDesc"></div>
+
+      <span class="modal-label">Color disponible</span>
+      <div class="color-selector" id="mColors"></div>
+
+      <span class="modal-label">Talla</span>
+      <div class="sizes" id="mSizes"></div>
+
+      <button class="modal-add" id="mAddBtn">⚡ Agregar al carrito</button>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay-bg" id="cartBg" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-head">
+    <span class="cart-head-title">🛒 Tu Carrito</span>
+    <button class="cart-head-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot" id="cartFoot">
+    <div class="cart-totals">
+      <div class="cart-row"><span>Subtotal</span><span id="cartSub"></span></div>
+      <div class="cart-row"><span>Envío</span><span style="color:#00e5ff">Gratis 🎉</span></div>
+      <div class="cart-row total"><span>Total</span><span id="cartTot"></span></div>
+    </div>
+    <button class="checkout-btn">Finalizar Compra ⚡</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────
+// PRODUCT DATA — using uploaded image paths
+// ─────────────────────────────────────────
+// Cam_1=SilentNinja  Cam_2=ArcadeLegend  Cam_3=BornRebel   Cam_4=Future1985
+// Cam_5=PixelCat     Cam_6=NeonWarrior   Cam_7=RetroGamer  Cam_8=StreetPanda
+// Cam_9=VHSRetro     Cam_10=TokyoSC
+
+const products = [
+  // ── CAMISETAS NEGRAS ──────────────────────────────────────────────────
+  {
+    id:1, name:"Neon Warrior", collection:"negra", tags:["urban","negra"],
+    img:'Cam_6.png',
+    price:89000, oldPrice:null,
+    desc:"Guerrero cyberpunk bañado en neón. Samurái del futuro con detalles en rosa y cyan explosivos. Tela 100% algodón peinado, peso 180g.",
+    colors:["Negra"], sizes:["S","M","L","XL","XXL"], badge:"hot"
+  },
+  {
+    id:2, name:"Retro Gamer", collection:"negra", tags:["retro","negra"],
+    img:'Cam_7.png',
+    price:89000, oldPrice:110000,
+    desc:"Game Over 1990. El control retro que marcó una generación, ahora en tu camiseta. Colores neón sobre negro. Para los que crecieron jugando.",
+    colors:["Negra"], sizes:["S","M","L","XL","XXL"], badge:"sale"
+  },
+  {
+    id:3, name:"Street Panda", collection:"negra", tags:["urban","negra"],
+    img:'Cam_8.png',
+    price:89000, oldPrice:null,
+    desc:"El panda más cool de la calle. Hip-hop vibes con cadena de oro y gafas oscuras sobre fondo negro. El ícono de la colección.",
+    colors:["Negra"], sizes:["S","M","L","XL","XXL"], badge:"new"
+  },
+  {
+    id:4, name:"VHS Retro", collection:"negra", tags:["retro","negra"],
+    img:'Cam_9.png',
+    price:89000, oldPrice:null,
+    desc:"Rewind the 90s. Una oda a la era VHS con colores neón vibrantes en rosa y cyan. Para quienes recuerdan rebobinar los cassettes.",
+    colors:["Negra"], sizes:["S","M","L","XL","XXL"], badge:null
+  },
+  {
+    id:5, name:"Tokyo Street Club", collection:"negra", tags:["urban","negra"],
+    img:'Cam_10.png',
+    price:95000, oldPrice:null,
+    desc:"Anime meets street culture. Personaje manga japonés en rojo intenso. Diseño de doble vista, edición limitada. El más exclusivo de la colección.",
+    colors:["Negra"], sizes:["S","M","L","XL","XXL"], badge:"new"
+  },
+  // ── CAMISETAS BLANCAS ─────────────────────────────────────────────────
+  {
+    id:6, name:"Silent Ninja", collection:"blanca", tags:["urban","blanca"],
+    img:'Cam_1.png',
+    price:90000, oldPrice:null,
+    desc:"El ninja que no hace ruido pero impacta. Diseño en rojo y negro con kanji japonés. Arte marcial meets street culture.",
+    colors:["Blanca"], sizes:["S","M","L","XL","XXL"], badge:"hot"
+  },
+  {
+    id:7, name:"Arcade Legend", collection:"blanca", tags:["retro","blanca"],
+    img:'Cam_2.png',
+    price:85000, oldPrice:null,
+    desc:"La máquina de arcade que conquistó los barrios. Colores neón amarillo y púrpura. Leyenda del pixel art sobre tela blanca premium.",
+    colors:["Blanca"], sizes:["S","M","L","XL","XXL"], badge:"new"
+  },
+  {
+    id:8, name:"Born Rebel", collection:"blanca", tags:["urban","blanca"],
+    img:'Cam_3.png',
+    price:85000, oldPrice:null,
+    desc:"Skull callejero con pañoleta roja y gorra snapback. Para los que nunca siguen las reglas. Gráfico de alto contraste en blanco y negro.",
+    colors:["Blanca"], sizes:["S","M","L","XL","XXL"], badge:null
+  },
+  {
+    id:9, name:"Future 1985", collection:"blanca", tags:["retro","blanca"],
+    img:'Cam_4.png',
+    price:85000, oldPrice:105000,
+    desc:"Arcade machine directa del año 1985. Colores neón explosivos sobre fondo blanco. Viajes en el tiempo impresos en algodón.",
+    colors:["Blanca"], sizes:["S","M","L","XL","XXL"], badge:"sale"
+  },
+  {
+    id:10, name:"Pixel Cat", collection:"blanca", tags:["retro","blanca"],
+    img:'Cam_5.png',
+    price:85000, oldPrice:null,
+    desc:"Loading… Coolness… El gato pixel de 8 bits más swag del universo. Diseño pixelado con barra de carga sobre tela blanca premium.",
+    colors:["Blanca"], sizes:["S","M","L","XL","XXL"], badge:null
+  },
+];
+
+// ─── TICKER ───
+const tickerItems = ["RETROSTREET", "LA CALLE VUELVE AL RETRO", "PRIMERA COLECCIÓN", "ENVÍO GRATIS", "DISEÑOS ÚNICOS", "100% COLOMBIANO"];
+const ticker = document.getElementById('ticker');
+const allItems = [...tickerItems, ...tickerItems].map(t =>
+  `<span class="ticker-item">${t}</span><span class="ticker-item ticker-dot">✦</span>`
+).join('');
+ticker.innerHTML = allItems + allItems;
+
+// ─── STATE ───
+let currentFilter = 'all';
+let currentSort   = 'default';
+let currentSearch = '';
+let activeProduct = null;
+let selectedSize  = null;
+let selectedColor = null;
+let cart = [];
+
+// ─── HELPERS ───
+function fmt(n) { return '$' + n.toLocaleString('es-CO'); }
+
+function getFiltered() {
+  let list = products.filter(p => {
+    const fs = currentFilter === 'all' || p.tags.includes(currentFilter);
+    const ss = p.name.toLowerCase().includes(currentSearch.toLowerCase());
+    return fs && ss;
+  });
+  if (currentSort === 'price-asc')  list.sort((a,b) => a.price - b.price);
+  if (currentSort === 'price-desc') list.sort((a,b) => b.price - a.price);
+  if (currentSort === 'name')       list.sort((a,b) => a.name.localeCompare(b.name));
+  return list;
+}
+
+// ─── RENDER GRID ───
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  const noR  = document.getElementById('noResults');
+  const rc   = document.getElementById('resultsCount');
+  const list = getFiltered();
+
+  rc.textContent = `${list.length} producto${list.length !== 1 ? 's' : ''}`;
+  grid.innerHTML = '';
+  noR.classList.toggle('show', list.length === 0);
+
+  list.forEach(p => {
+    const badgeMap = { new: 'badge-new', sale: 'badge-sale', hot: 'badge-hot' };
+    const badgeLabel = { new: 'NUEVO', sale: 'OFERTA', hot: 'HOT' };
+
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img class="card-img" src="${p.img}" alt="${p.name}" loading="lazy"
+             onerror="this.style.display='none';this.parentElement.style.background='#1a1a1a'"/>
+        <div class="card-overlay">
+          <button class="quick-view-btn">VER DETALLE</button>
+        </div>
+        ${p.badge ? `<span class="card-badge ${badgeMap[p.badge]}">${badgeLabel[p.badge]}</span>` : ''}
+        <span class="card-color">${p.collection.toUpperCase()}</span>
+      </div>
+      <div class="card-info">
+        <div class="card-collection">RetroStreet · Col. ${p.collection === 'negra' ? 'Negra' : 'Blanca'}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-footer">
+          <div class="card-price">
+            ${p.oldPrice ? `<span class="price-old">${fmt(p.oldPrice)}</span>` : ''}
+            <span class="price-current">${fmt(p.price)}</span>
+          </div>
+          <button class="card-add-btn" title="Agregar">+</button>
+        </div>
+      </div>`;
+
+    card.querySelector('.quick-view-btn').addEventListener('click', e => { e.stopPropagation(); openModal(p); });
+    card.querySelector('.card-add-btn').addEventListener('click', e => { e.stopPropagation(); openModal(p); });
+    card.addEventListener('click', () => openModal(p));
+    grid.appendChild(card);
+  });
+}
+
+// ─── MODAL ───
+function openModal(p) {
+  activeProduct = p;
+  selectedSize  = null;
+  selectedColor = null;
+
+  document.getElementById('mImg').src   = p.img;
+  document.getElementById('mImg').alt   = p.name;
+  document.getElementById('mColl').textContent = `RetroStreet · Colección ${p.collection === 'negra' ? 'Negra' : 'Blanca'}`;
+  document.getElementById('mName').textContent = p.name;
+  document.getElementById('mPrice').textContent = fmt(p.price);
+  const oldEl = document.getElementById('mOldPrice');
+  oldEl.textContent = p.oldPrice ? fmt(p.oldPrice) : '';
+  document.getElementById('mDesc').textContent = p.desc;
+
+  // Colors
+  const colEl = document.getElementById('mColors');
+  colEl.innerHTML = '';
+  p.colors.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'color-opt';
+    btn.textContent = c;
+    btn.onclick = () => {
+      document.querySelectorAll('.color-opt').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel'); selectedColor = c;
+    };
+    colEl.appendChild(btn);
+  });
+
+  // Sizes
+  const sizeEl = document.getElementById('mSizes');
+  sizeEl.innerHTML = '';
+  p.sizes.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'size-opt';
+    btn.textContent = s;
+    btn.onclick = () => {
+      document.querySelectorAll('.size-opt').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel'); selectedSize = s;
+    };
+    sizeEl.appendChild(btn);
+  });
+
+  document.getElementById('mAddBtn').onclick = () => {
+    if (!selectedSize) { showToast('⚠️ Selecciona una talla'); return; }
+    const color = selectedColor || p.colors[0];
+    addToCart(p, selectedSize, color);
+    closeModal();
+  };
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  activeProduct = null;
+}
+function handleModalBg(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+// ─── CART ───
+function addToCart(p, size, color) {
+  const key = `${p.id}-${size}-${color}`;
+  const ex = cart.find(i => i.key === key);
+  if (ex) ex.qty++;
+  else cart.push({ key, p, size, color, qty: 1 });
+  updateBadge(); renderCart();
+  showToast(`✅ ${p.name} agregado`);
+}
+function removeItem(key) {
+  cart = cart.filter(i => i.key !== key);
+  updateBadge(); renderCart();
+}
+function changeQty(key, d) {
+  const item = cart.find(i => i.key === key);
+  if (!item) return;
+  item.qty += d;
+  if (item.qty <= 0) removeItem(key);
+  else { updateBadge(); renderCart(); }
+}
+function updateBadge() {
+  const total = cart.reduce((s,i) => s+i.qty, 0);
+  const el = document.getElementById('cartCount');
+  el.textContent = total;
+  el.classList.toggle('show', total > 0);
+}
+function renderCart() {
+  const body = document.getElementById('cartBody');
+  const foot = document.getElementById('cartFoot');
+  if (!cart.length) {
+    body.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p style="font-family:'Bebas Neue';font-size:1.2rem;letter-spacing:.06em">Tu carrito está vacío</p><p style="font-size:.82rem;margin-top:.4rem;color:var(--gray)">Explora la colección</p></div>`;
+    foot.classList.remove('show'); return;
+  }
+  foot.classList.add('show');
+  body.innerHTML = '';
+  let sub = 0;
+  cart.forEach(item => {
+    sub += item.p.price * item.qty;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <img class="ci-img" src="${item.p.img}" alt="${item.p.name}"
+           onerror="this.style.background='#1a1a1a';this.src=''"/>
+      <div class="ci-info">
+        <div class="ci-name">${item.p.name}</div>
+        <div class="ci-meta">${item.color} · Talla ${item.size}</div>
+        <div class="ci-controls">
+          <button class="ci-qty-btn" onclick="changeQty('${item.key}',-1)">−</button>
+          <span class="ci-qty">${item.qty}</span>
+          <button class="ci-qty-btn" onclick="changeQty('${item.key}',1)">+</button>
+          <button class="ci-remove" onclick="removeItem('${item.key}')">✕ Eliminar</button>
+        </div>
+      </div>
+      <span class="ci-price">${fmt(item.p.price * item.qty)}</span>`;
+    body.appendChild(div);
+  });
+  document.getElementById('cartSub').textContent = fmt(sub);
+  document.getElementById('cartTot').textContent = fmt(sub);
+}
+
+function openCart() {
+  document.getElementById('cartSidebar').classList.add('open');
+  document.getElementById('cartBg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cartSidebar').classList.remove('open');
+  document.getElementById('cartBg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── EVENTS ───
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderGrid();
+  });
+});
+document.getElementById('sortSel').addEventListener('change', e => {
+  currentSort = e.target.value; renderGrid();
+});
+document.getElementById('searchInput').addEventListener('input', e => {
+  currentSearch = e.target.value; renderGrid();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeCart(); }
+});
+
+// ─── INIT ───
+renderGrid();
+renderCart();
+
+// Show banner if images don't load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const imgs = document.querySelectorAll('.card-img');
+    let failed = 0;
+    imgs.forEach(img => { if (!img.complete || img.naturalWidth === 0) failed++; });
+    if (failed > 2) document.getElementById('setupBanner').style.display = 'block';
+  }, 1500);
+});
+</script>
+</body>
+</html>
